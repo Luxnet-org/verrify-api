@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Polygon } from 'geojson';
@@ -94,6 +95,13 @@ export class UpdatePropertyRequestDto {
       'Controls public visibility. Can only be true after the property has an approved verification baseline.',
   })
   isPublic?: boolean;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  @ApiPropertyOptional({
+    description: 'Availability to display for the sub-property',
+  })
+  isAvailable?: boolean;
 
   @IsString()
   @IsUUID()

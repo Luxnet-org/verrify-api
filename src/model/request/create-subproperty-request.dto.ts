@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -27,6 +28,14 @@ export class CreateSubPropertyRequestDto {
   @ArrayNotEmpty()
   @ApiProperty({ description: 'List of user emails' })
   users: string[];
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  @ApiPropertyOptional({
+    default: true,
+    description: 'Availability to display',
+  })
+  isAvailable?: boolean;
 
   @IsString()
   @IsNotEmpty()
