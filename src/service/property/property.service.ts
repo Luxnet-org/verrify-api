@@ -235,6 +235,7 @@ export class PropertyService {
       let newProperty: Property = manager.create(Property, {
         name: propertyRequest.name,
         isSubProperty: true,
+        isAvailable: propertyRequest.isAvailable ?? true,
         description: propertyRequest.description,
         propertyType: propertyRequest.propertyType,
         propertyVerificationStatus: PropertyVerificationStatus.NOT_VERIFIED,
@@ -343,9 +344,10 @@ export class PropertyService {
       ],
     );
 
-    const isVisibilityOnlyUpdate =
-      Object.keys(propertyRequest).length > 0 &&
-      Object.keys(propertyRequest).every((key) => key === 'isPublic');
+    const updateFields = Object.keys(propertyRequest);
+    const isDisplayOnlyUpdate =
+      updateFields.length > 0 &&
+      updateFields.every((key) => key === 'isPublic' || key === 'isAvailable');
     const isActiveVerificationStatus =
       property.propertyVerificationStatus ===
         PropertyVerificationStatus.PENDING ||
@@ -354,7 +356,7 @@ export class PropertyService {
       property.propertyVerificationStatus ===
         PropertyVerificationStatus.IN_REVIEW;
 
-    if (isActiveVerificationStatus && !isVisibilityOnlyUpdate) {
+    if (isActiveVerificationStatus && !isDisplayOnlyUpdate) {
       throw new BadRequestException('Property cannot be modified');
     }
 
@@ -364,6 +366,13 @@ export class PropertyService {
     ) {
       throw new UnauthorizedException(
         'Not authorized to modify property request',
+      );
+    }
+
+    const { isAvailable } = propertyRequest;
+    if (isAvailable !== undefined && !property.isSubProperty) {
+      throw new BadRequestException(
+        'Availability can only be set for sub-properties',
       );
     }
 
@@ -382,6 +391,10 @@ export class PropertyService {
 
       if (propertyRequest.description) {
         property.description = propertyRequest.description;
+      }
+
+      if (isAvailable !== undefined) {
+        property.isAvailable = isAvailable;
       }
 
       if (propertyRequest.isPublic !== undefined) {

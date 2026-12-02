@@ -33,6 +33,9 @@ export class Property extends Auditable {
   @Column({ type: 'boolean', default: false })
   isSubProperty: boolean;
 
+  @Column({ type: 'boolean', default: true })
+  isAvailable: boolean;
+
   @Column({ type: 'enum', enum: PropertyType })
   propertyType: PropertyType;
 

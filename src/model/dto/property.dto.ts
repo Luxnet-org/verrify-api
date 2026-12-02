@@ -3,7 +3,7 @@ import { PropertyVerificationStatus } from '../enum/property-verification-status
 import { Geometry } from 'geojson';
 import { DateDto } from './date.dto';
 import { UserLookupResponseDto } from '../response/user-lookup-resonse.dto';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class PropertyOtherDocumentDto {
   @ApiProperty()
@@ -64,6 +64,9 @@ export class PropertyDto extends DateDto {
 
   @ApiProperty()
   isSubProperty: boolean;
+
+  @ApiPropertyOptional({ description: 'Availability for a sub-property' })
+  isAvailable?: boolean;
 
   @ApiProperty()
   users: UserLookupResponseDto[] | null;

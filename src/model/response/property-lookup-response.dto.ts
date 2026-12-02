@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Geometry } from 'geojson';
 import { PropertyType } from '../enum/property-type.enum';
 import { UserLookupResponseDto } from './user-lookup-resonse.dto';
@@ -41,6 +41,9 @@ export class PropertyLookupResponseDto {
 
   @ApiProperty()
   isSubProperty: boolean;
+
+  @ApiPropertyOptional({ description: 'Availability for a sub-property' })
+  isAvailable?: boolean;
 
   @ApiProperty()
   isPublic: boolean;

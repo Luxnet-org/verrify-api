@@ -17,6 +17,7 @@ import { UserRole } from '../model/enum/role.enum';
 import { PortfolioService } from '../service/portfolio/portfolio.service';
 import { Request } from 'express';
 import { PropertyDto } from '../model/dto/property.dto';
+import { PortfolioInvitationResponseDto } from '../model/response/portfolio-invitation-response.dto';
 import { ApiResponse } from '../utility/api-response';
 import { SwaggerApiResponseData } from '../common/decorator/swagger.decorator';
 import {
@@ -57,6 +58,25 @@ export class PortfolioController {
         const user: UserInfo = request.user!;
         const result = await this.portfolioService.claimProperty(pin, user.userId);
         return ApiResponse.success(result, HttpStatus.CREATED);
+    }
+
+    @RequireRoles(UserRole.USER)
+    @Get('invitations')
+    @ApiOperation({
+        summary: 'List the signed-in user’s verified, unclaimed sub-properties',
+    })
+    @SwaggerApiResponseData({
+        dataClass: PortfolioInvitationResponseDto,
+        isArray: true,
+        status: HttpStatus.OK,
+    })
+    @HttpCode(HttpStatus.OK)
+    async getInvitations(
+        @Req() request: Request,
+    ): Promise<ApiResponse<PortfolioInvitationResponseDto[]>> {
+        const user: UserInfo = request.user!;
+        const result = await this.portfolioService.getInvitations(user.userId);
+        return ApiResponse.success(result, HttpStatus.OK);
     }
 
     @RequireRoles(UserRole.USER)

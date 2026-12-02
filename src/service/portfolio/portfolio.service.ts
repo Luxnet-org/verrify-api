@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PortfolioItem } from '../../model/entity/portfolio-item.entity';
+import { Property } from '../../model/entity/property.entity';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { UserService } from '../user/user.service';
 import { MyLoggerService } from '../logger/my-logger.service';
@@ -11,6 +12,8 @@ import {
   PaginationQueryDto,
 } from '../../utility/pagination-and-sorting';
 import { UserRole } from '../../model/enum/role.enum';
+import { PropertyVerificationStatus } from '../../model/enum/property-verification-status.enum';
+import { PortfolioInvitationResponseDto } from '../../model/response/portfolio-invitation-response.dto';
 import { PropertyGetService } from '../property/property-get.service';
 import { PropertyHelperService } from '../property/property-helper.service';
 import { FileService } from '../file/file.service';
@@ -28,6 +31,8 @@ export class PortfolioService {
     private readonly propertyHelper: PropertyHelperService,
     private readonly userService: UserService,
     private readonly fileService: FileService,
+    @InjectRepository(Property)
+    private readonly propertyRepository: Repository<Property>,
   ) {}
 
   async lookupProperty(pin: string, userId: string): Promise<PropertyDto> {
@@ -83,6 +88,51 @@ export class PortfolioService {
     return 'Property claimed successfully';
   }
 
+  async getInvitations(
+    userId: string,
+  ): Promise<PortfolioInvitationResponseDto[]> {
+    const properties = await this.propertyRepository
+      .createQueryBuilder('property')
+      .innerJoin('property.users', 'assignee', 'assignee.id = :userId', {
+        userId,
+      })
+      .leftJoinAndSelect('property.location', 'location')
+      .where('property.isSubProperty = true')
+      .andWhere('property.propertyVerificationStatus = :verificationStatus', {
+        verificationStatus: PropertyVerificationStatus.VERIFIED,
+      })
+      .andWhere('property.pin IS NOT NULL')
+      .andWhere((query) => {
+        const claim = query
+          .subQuery()
+          .select('1')
+          .from(PortfolioItem, 'claim')
+          .where('claim.propertyId = property.id')
+          .andWhere('claim.userId = :userId')
+          .getQuery();
+
+        return `NOT EXISTS ${claim}`;
+      })
+      .orderBy('property.createdAt', 'DESC')
+      .addOrderBy('property.id', 'ASC')
+      .getMany();
+
+    return properties.map((property) => ({
+      id: property.id,
+      name: property.name,
+      pin: property.pin!,
+      description: property.description,
+      propertyVerificationStatus: property.propertyVerificationStatus,
+      area: property.area,
+      polygon: property.location?.locationPolygon ?? null,
+      address: property.location?.address ?? null,
+      city: property.location?.city ?? null,
+      state: property.location?.state ?? null,
+      propertyType: property.propertyType,
+      isAvailable: property.isAvailable,
+    }));
+  }
+
   async getMyProperties(
     userId: string,
     queryDto: PaginationQueryDto,
@@ -128,6 +178,9 @@ export class PortfolioService {
           city: property.location?.city,
           state: property.location?.state,
           propertyType: property.propertyType,
+          ...(property.isSubProperty
+            ? { isAvailable: property.isAvailable }
+            : {}),
           contractOfSale,
           surveyPlan,
           deedOfConveyance,

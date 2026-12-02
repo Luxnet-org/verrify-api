@@ -253,6 +253,7 @@ export class PropertyHelperService {
       state: property.location?.state ?? null,
       propertyType: property.propertyType,
       isSubProperty: property.isSubProperty,
+      ...(property.isSubProperty ? { isAvailable: property.isAvailable } : {}),
       isPublic: property.isPublic,
       users: property.isSubProperty
         ? (property.users || []).map((user) => {
@@ -311,6 +312,7 @@ export class PropertyHelperService {
       name: property.name,
       pin: property.pin,
       isSubProperty: property.isSubProperty,
+      ...(property.isSubProperty ? { isAvailable: property.isAvailable } : {}),
       description: property.description,
       area: property.area,
       propertyVerificationStatus: property.propertyVerificationStatus,

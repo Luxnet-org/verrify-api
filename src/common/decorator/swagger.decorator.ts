@@ -14,20 +14,16 @@ import {
 export const SwaggerApiResponseData = <T extends Type<unknown>>({
   status,
   dataClass,
+  isArray = false,
   description,
   type,
 }: {
   status: number;
   dataClass?: T;
+  isArray?: boolean;
   description?: string;
   type?:
-    | 'array'
-    | 'string'
-    | 'number'
-    | 'boolean'
-    | 'integer'
-    | 'null'
-    | 'object';
+    'array' | 'string' | 'number' | 'boolean' | 'integer' | 'null' | 'object';
 }) => {
   const extraModels = dataClass ? [ApiResponse, dataClass] : [ApiResponse];
 
@@ -43,7 +39,12 @@ export const SwaggerApiResponseData = <T extends Type<unknown>>({
           {
             properties: dataClass
               ? {
-                  data: { $ref: getSchemaPath(dataClass) },
+                  data: isArray
+                    ? {
+                        type: 'array',
+                        items: { $ref: getSchemaPath(dataClass) },
+                      }
+                    : { $ref: getSchemaPath(dataClass) },
                 }
               : {
                   data: { type: type },
