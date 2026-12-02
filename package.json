@@ -50,7 +50,7 @@
     "googleapis": "^161.0.0",
     "joi": "^18.2.9",
     "json-bigint": "^1.0.0",
-    "mongoose": "^8.12.1",
+    "mongoose": "^8.24.12",
     "pg": "^8.13.3",
     "pug": "^3.0.3",
     "reflect-metadata": "^0.2.2",
